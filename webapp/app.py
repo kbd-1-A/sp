@@ -5,7 +5,7 @@
 ------------------------------------------------------------
 本地服务（stdlib http.server，零依赖）。接收图片 + 每镜时长/字幕，
 后台跑已验证的 ffmpeg 流水线（超采样 + lanczos + tblend 运动模糊），
-产出 4:3 / 60fps / 黑白漫画线稿视频。
+产出 4:3 或 9:16 / 60fps / 黑白漫画线稿视频。
 
 启动: python app.py  (默认 http://localhost:8777)
 """
@@ -108,8 +108,12 @@ def render_job(job_id, shots, settings):
     job = JOBS[job_id]
     work = os.path.join(JOBS_DIR, job_id)
     os.makedirs(work, exist_ok=True)
-    out_w = int(settings.get("width", 960))
-    out_h = int(settings.get("height", 720))
+    # 比例选择：9:16 竖版（抖音主流）或 4:3 横版
+    ratio = str(settings.get("ratio", "4:3"))
+    if ratio == "9:16":
+        out_w, out_h = 1080, 1920
+    else:
+        out_w, out_h = 960, 720
     fps = int(settings.get("fps", 60))
     zoom = float(settings.get("zoom", 1.08))
 

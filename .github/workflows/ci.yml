@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+
+      - name: Syntax check (py_compile)
+        run: |
+          python -m py_compile \
+            webapp/app.py \
+            cli/build_sample.py \
+            cli/verify_smooth.py \
+            cli/smoke_test.py
+
+      - name: Smoke test (render sample → verify smoothness)
+        run: |
+          python cli/smoke_test.py
+
+      - name: Upload sample render artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-render
+          path: webapp/jobs/*/final.mp4
+          if-no-files-found: ignore

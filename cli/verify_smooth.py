@@ -1,14 +1,24 @@
-import subprocess, sys, os, shutil
+import subprocess, sys, os, re, shutil
 
 # ffmpeg 优先从 PATH 探测，回退到常见 Windows WinGet 安装位置
 FFMPEG = shutil.which("ffmpeg") or r"C:\Users\Administrator\AppData\Local\Microsoft\WinGet\Links\ffmpeg.exe"
-W, H = 960, 720
 FRAMES = 60
 # 默认校验 cli/../output/clip_01.mp4（也可传参指定任意片段）
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CLIP = os.path.join(REPO, "output", "clip_01.mp4")
 CLIP = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_CLIP
 RAW = os.path.join(os.path.dirname(os.path.abspath(CLIP)), "_verify.raw")
+
+# 自动探测分辨率（兼容 4:3 / 9:16 任意比例），避免写死 960x720 导致帧字节数算错
+probe = subprocess.run(
+    [FFMPEG, "-hide_banner", "-i", CLIP],
+    stderr=subprocess.PIPE, text=True,
+)
+m = re.search(r"Stream #\d+:\d+.*? (\d{2,5})x(\d{2,5})", probe.stderr)
+if not m:
+    print("✗ 无法探测视频分辨率")
+    sys.exit(1)
+W, H = int(m.group(1)), int(m.group(2))
 
 # 取中段 1 秒（60fps=60帧）的灰度裸数据
 cmd = [

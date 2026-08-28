@@ -54,7 +54,7 @@
 <body>
 <header>
   <h1>抖音黑白漫画 · 一键出片</h1>
-  <span class="tag">上传线稿图 → 填时长/字幕 → 生成 4:3 · 60fps 视频</span>
+  <span class="tag">上传线稿图 → 填时长/字幕 → 生成 60fps 黑白漫画视频</span>
 </header>
 
 <div class="wrap">
@@ -62,6 +62,12 @@
     <button class="ghost" id="btnSample">⬇ 加载示例样片</button>
     <button class="ghost" id="btnAdd">＋ 添加镜头</button>
     <div class="settings">
+      <label>比例
+        <select id="ratio">
+          <option value="9:16">9:16 竖版（抖音）</option>
+          <option value="4:3">4:3 横版</option>
+        </select>
+      </label>
       <label>推镜幅度
         <input type="range" id="zoom" min="1.0" max="1.2" step="0.01" value="1.08">
         <span id="zoomVal">1.08</span>
@@ -157,7 +163,11 @@ document.getElementById('btnGen').onclick = async () => {
   if(!shots.length){ setStatus('请先添加至少 1 个镜头', 'warn'); return; }
   for(const s of shots){ if(!s.image && !s.server_file){ setStatus('有镜头缺少图片', 'warn'); return; } }
   const payload = {
-    settings: { zoom: parseFloat(zoomEl.value), fps: parseInt(document.getElementById('fps').value,10) },
+    settings: {
+      ratio: document.getElementById('ratio').value,
+      zoom: parseFloat(zoomEl.value),
+      fps: parseInt(document.getElementById('fps').value,10)
+    },
     shots: shots.map(s => ({ image:s.image, server_file:s.server_file, duration:s.duration, subtitle:s.subtitle||'' }))
   };
   document.getElementById('btnGen').disabled = true;
